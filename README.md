@@ -179,4 +179,6 @@ Las pruebas realizadas permitieron comprobar el funcionamiento de la aplicación
 
 ## Video de demostración
 
-Pendiente de agregar el enlace del video individual de 2 a 3 minutos antes de la entrega.
+En el siguiente video se demuestra el funcionamiento de la aplicación, el balanceo de carga, la alta disponibilidad, el aislamiento de redes, la seguridad y el monitoreo de los contenedores.
+
+[Ver video de demostración en YouTube](https://youtu.be/HBU9W4tMzjs)
