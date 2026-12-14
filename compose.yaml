@@ -1,0 +1,80 @@
+name: examen-final-docker
+
+services:
+
+  proxy:
+    image: nginx:1.28-alpine
+    ports:
+      - "8010:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - dmz
+      - interna
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    build: ./api
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Falta configurar REDIS_PASSWORD}
+    networks:
+      - interna
+    depends_on:
+      - redis
+    restart: unless-stopped
+    cpus: 0.5
+    mem_limit: 256m
+    deploy:
+      replicas: 3
+
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    command:
+      - sh
+      - -c
+      - 'exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes'
+    volumes:
+      - redis_data:/data
+    networks:
+      - interna
+    restart: unless-stopped
+
+  monitor:
+    image: louislam/uptime-kuma:2
+    ports:
+      - "3011:3001"
+    volumes:
+      - monitor_data:/app/data
+    networks:
+      - dmz
+    restart: unless-stopped
+
+  cliente:
+    image: nicolaka/netshoot
+    command: ["sleep", "infinity"]
+    networks:
+      - dmz
+
+networks:
+
+  dmz:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.21.10.0/24
+
+  interna:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.21.20.0/24
+
+volumes:
+  redis_data:
+  monitor_data:
